@@ -1,49 +1,40 @@
 package sn.ac.l2gl.app.service;
-import sn.ac.l2gl.app.model.Action;
-import sn.ac.l2gl.app.model.Comparator;
-import sn.ac.l2gl.app.model.Transformer;
+
+import sn.ac.l2gl.app.interfaces.Action;
+import sn.ac.l2gl.app.interfaces.Comparator;
+import sn.ac.l2gl.app.interfaces.Regle;
+import sn.ac.l2gl.app.interfaces.Transformer;
+import sn.ac.l2gl.app.model.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class ParcAutoService<Vehicule> {
-    public <Vehicule, Regle> List<Vehicule> filtrerVehicules(List<Vehicule> src, Regle regle) {
+
+public class ParcAutoService<Vehicule extends Entite> {
+    public List<Vehicule> filtrerVehicules(List<Vehicule> src, Regle<Vehicule> regle) {
         List<Vehicule> resultat = new ArrayList<>();
         for (Vehicule v : src) {
-            if (regle.test(v)) {
-                resultat.add(v);
-            }
+            if (regle.test(v)) resultat.add(v);
         }
         return resultat;
     }
-    public static class Vehicule {
-        private String immatriculation;
-        private String type;
 
-        public Vehicule(String immatriculation, String type) {
-            this.immatriculation = immatriculation;
-            this.type = type;
-        }
 
-        public String getImmatriculation() { return immatriculation; }
-        public String getType() { return type; }
-    }
-
-    public List<String> mapperVehicules(List<Vehicule> src, Transformer f) {
+    public List<String> mapperVehicules(List<Vehicule> src, Transformer<Vehicule, String> f) {
         List<String> resultat = new ArrayList<>();
         for (Vehicule v : src) {
-            resultat.add((String) f.apply(v));
+            resultat.add(f.apply(v));
         }
         return resultat;
     }
 
-    public void appliquerSurVehicules(List<Vehicule> src, Action action) {
+    public void appliquerSurVehicules(List<Vehicule> src, Action<Vehicule> action) {
         for (Vehicule v : src) {
             action.accept(v);
         }
     }
-    public void trierVehicules(List<Vehicule> src, Comparator cmp) {
-        Collections.sort(src, (v1, v2) -> cmp.compare(v1, v2));
+    public void trierVehicules(List src, Comparator<Vehicule> cmp) {
+        Collections.sort(src, (v1, v2) -> cmp.compare((Vehicule) v1, (Vehicule) v2));
     }
 }

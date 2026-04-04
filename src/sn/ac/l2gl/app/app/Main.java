@@ -1,13 +1,15 @@
 package sn.ac.l2gl.app.app;
 
-import sn.ac.l2gl.app.model.Action;
-import sn.ac.l2gl.app.model.Comparator;
-import sn.ac.l2gl.app.model.Regle;
-import sn.ac.l2gl.app.model.Transformer;
+import sn.ac.l2gl.app.interfaces.Action;
+import sn.ac.l2gl.app.interfaces.Comparator;
+import sn.ac.l2gl.app.interfaces.Regle;
+import sn.ac.l2gl.app.interfaces.Transformer;
+import sn.ac.l2gl.app.model.*;
 import sn.ac.l2gl.app.service.ParcAutoService;
 
-import java.util.Arrays;
 import java.util.List;
+import java.time.LocalDate;
+import java.util.ArrayList;
 
 public class Main {
     /*Liste des comportements à réaliser
@@ -65,35 +67,135 @@ public class Main {
     14. Comparer deux véhicules par immat.  | Paquet 4 | (Vehicule v1, Vehicule v2) -> int
 
      */
-    import java.util.*;
-
         public static void main(String[] args) {
+
+            // ── Données de test ──────────────────────────────────────────────
+            Vehicule v1 = new Vehicule(1L, "DK-1234-AB", "Toyota",  45000, EtatVehicule.DISPONIBLE,  2018);
+            Vehicule v2 = new Vehicule(2L, "DK-5678-CD", "Peugeot", 120000, EtatVehicule.EN_PANNE,   2015);
+            Vehicule v3 = new Vehicule(3L, "DK-9012-EF", "Renault",  8000,  EtatVehicule.EN_LOCATION, 2022);
+            Vehicule v4 = new Vehicule(4L, "DK-3456-GH", "Hyundai", 75000, EtatVehicule.EN_REVISION, 2016);
+
+            Conducteur c1 = new Conducteur(1L, "Moussa Diallo",   "B-00123");
+            Conducteur c2 = new Conducteur(2L, "Awa Ndiaye",      "A-99456");
+
+            Entretien e1 = new Entretien(1L, v1, LocalDate.of(2024, 3, 10), "Vidange", 25000);
+            Entretien e2 = new Entretien(2L, v2, LocalDate.of(2024, 6, 5),  "Freins",  80000);
+
+            Location l1 = new Location(1L, v3, c1, LocalDate.of(2025, 1, 15), 15000);
+            l1.terminer(LocalDate.of(2025, 1, 20));
+
+            List<Vehicule> flotte = new ArrayList<>(List.of(v1, v2, v3, v4));
             ParcAutoService service = new ParcAutoService();
 
-            // Flotte de test
-            List<ParcAutoService.Vehicule> flotte = Arrays.asList(
-                    new ParcAutoService.Vehicule("AA-111-AA", "Electrique"),
-                    new ParcAutoService.Vehicule("BB-222-BB", "Diesel"),
-                    new ParcAutoService.Vehicule("CC-333-CC", "Electrique"),
-                    new ParcAutoService.Vehicule("DD-444-DD", "Hybride")
-            );
+            // ── A — TESTS (boolean)
 
-            // Lambdas
-            Regle estElectrique = v -> "Electrique".equals(v.getType());
-            Regle immatriculationA = v -> v.getImmatriculation().startsWith("A");
-            Transformer versImmatriculation = v -> v.getImmatriculation();
-            Transformer versType = v -> v.getType();
-            Action afficher = v -> System.out.println(v.getImmatriculation() + " - " + v.getType());
-            Comparator cmpImmatriculation = (a, b) -> a.getImmatriculation().compareTo(b.getImmatriculation());
+            // 1. Véhicule disponible ?
+            Regle<Vehicule> estDisponible =v -> v.getEtat() == EtatVehicule.DISPONIBLE;
+            System.out.println("=== 1. Disponibles ===");
+            service.filtrerVehicules(flotte, estDisponible).forEach(v -> System.out.println("  " + v4.afficher ()));
 
-            // Démonstrations
-            System.out.println("Électriques : " + service.filtrerVehicules(flotte, estElectrique));
-            System.out.println("Immatriculation A : " + service.filtrerVehicules(flotte, immatriculationA));
-            System.out.println("Mapper immatriculations : " + service.mapperVehicules(flotte, versImmatriculation));
-            System.out.println("Mapper types : " + service.mapperVehicules(flotte, versType));
-            service.appliquerSurVehicules(flotte, afficher);
-            service.trierVehicules(flotte, cmpImmatriculation);
-            System.out.println("Triés par immatriculation : " + flotte);
+
+            // 2. Véhicule en panne ?
+            Regle<Vehicule> estEnPanne =v -> v.getEtat() == EtatVehicule.EN_PANNE;
+            System.out.println("=== 2. En panne ===");
+            service.filtrerVehicules(flotte, estEnPanne).forEach(v -> System.out.println("  " + v1.afficher ()));
+
+
+            // 3. Kilométrage > seuil ?
+            int seuilKm = 50000;
+            Regle<Vehicule> kmDepasse =v -> v.getKilometrage() > seuilKm;
+            System.out.println("=== 3. Km > " + seuilKm + " ===");
+            service.filtrerVehicules(flotte, kmDepasse).forEach(v -> System.out.println("  " + v2.afficher ()));
+
+            // 4. À réviser : km > seuil OU année < seuilAnnée
+            int seuilAnnee = 2017;
+            Regle<Vehicule> aReviser =v -> v.getKilometrage() > seuilKm || v.getAnnee() < seuilAnnee;
+            System.out.println("=== 4. À réviser ===");
+            service.filtrerVehicules(flotte, aReviser) .forEach(v -> System.out.println("  " + v3.afficher ()));
+
+            // 5. Conducteur autorisé (permis commence par 'B')
+            Regle<Conducteur> conducteurAutorise =
+                    c -> c.getPermis().startsWith("B");
+            System.out.println("=== 5. Conducteurs autorisés (permis B) ===");
+            for (Conducteur c : List.of(c1, c2)) {
+                System.out.println("  " + c.getNom() + " → " + conducteurAutorise.test(c));
+            }
+
+            // ── B — TRANSFORMATIONS ──────────────────────────────────────────
+
+            // 6. Résumé véhicule (String)
+            Transformer<Vehicule, String> resume =
+                    v -> v.getMarque() + " (" + v.getImmatriculation() + ")";
+            System.out.println("=== 6. Résumés ===");
+            service.mapperVehicules(flotte, resume).forEach(s -> System.out.println("  " + s));
+
+
+            // 7. Extraire immatriculation
+            Transformer<Vehicule, String> extractImmat =v -> v.getImmatriculation();
+            System.out.println("=== 7. Immatriculations ===");
+            service.mapperVehicules(flotte, extractImmat).forEach(s -> System.out.println("  " + s));
+
+            // 8. Âge du véhicule
+            int anneeActuelle = LocalDate.now().getYear();
+            Transformer<Vehicule, Integer> age =
+                    v -> String.valueOf(anneeActuelle - v.getAnnee());
+            System.out.println("=== 8. Âges ===");
+            for (Vehicule v : flotte) {
+                System.out.println("  " + v.getImmatriculation() + " → " + age.apply(v) + " ans");
+            }
+
+            // 9. Coût total entretien
+            int taxe = 5000;
+            Transformer<Entretien, Integer> coutTotal =
+                    ent -> String.valueOf(ent.getCout() + taxe);
+            System.out.println("=== 9. Coût total entretiens ===");
+            for (Entretien ent : List.of(e1, e2)) {
+                System.out.println("  " + ent.getDescription() + " → " + coutTotal.apply(ent) + " FCFA");
+            }
+
+            // ── C — ACTIONS ──────────────────────────────────────────────────
+
+            // 10. Marquer en révision
+            Action<Vehicule> mettreEnRevision =
+                    v -> v.setEtat(EtatVehicule.EN_REVISION);
+            System.out.println("=== 10. Mettre v1 en révision ===");
+            mettreEnRevision.accept(v1);
+            System.out.println("  " + v1.afficher());
+
+            // 11. Augmenter kilométrage de X km
+            int ajoutKm = 500;
+            Action<Vehicule> augmenterKm =
+                    v-> v1.setKilometrage(v1.getKilometrage() + ajoutKm);
+            System.out.println("=== 11. Augmenter km de " + ajoutKm + " ===");
+            service.appliquerSurVehicules(flotte, augmenterKm);
+            flotte.forEach(v -> System.out.println("  " + v1.getImmatriculation() + " → " + v1.getKilometrage() + " km"));
+
+            // 12. Terminer une location
+            Location l2 = new Location(2L, v4, c2, LocalDate.of(2025, 3, 1), 12000);
+            Action<Location> terminerLocation =
+                    loc -> loc.terminer(LocalDate.of(2025, 3, 5));
+            System.out.println("=== 12. Terminer location ===");
+            terminerLocation.accept(l2);
+            System.out.println("  " + l2.afficher());
+
+            // ── D — COMPARAISONS / TRI
+
+            // 13. Trier par kilométrage croissant
+            Comparator<Vehicule> parKm =
+                    (a, b) -> Integer.compare(a.getKilometrage(), b.getKilometrage());
+            System.out.println("=== 13. Tri par km croissant ===");
+            service.trierVehicules(flotte, parKm);
+            flotte.forEach(v -> System.out.println("  " + v.getImmatriculation() + " → " + v.getKilometrage() + " km"));
+
+            // 14. Trier par immatriculation (alphabétique)
+            Comparator<Vehicule> parImmat =
+                    (a, b) -> a.getImmatriculation().compareTo(b.getImmatriculation());
+            System.out.println("=== 14. Tri par immatriculation ===");
+            service.trierVehicules(flotte, parImmat);
+            flotte.forEach(v -> System.out.println("  " + v.getImmatriculation()));
         }
     }
+
+
+
 

@@ -1,4 +1,4 @@
-package sn.ac.l2gl.app.model;
+package sn.ac.l2gl.app.interfaces;
 
 @FunctionalInterface
 public interface Comparator<Vehicule> {
