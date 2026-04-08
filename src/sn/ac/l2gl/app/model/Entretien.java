@@ -37,6 +37,11 @@ public class Entretien extends Entite{
 
     @Override
     public String afficher() {
-        return super.getId()+"\n"+vehicule+"\n"+date+"\n"+description+"\n"+cout;
+        return "Entretien{" +
+                "vehicule=" + vehicule +
+                ", date=" + date +
+                ", description='" + description + '\'' +
+                ", cout=" + cout +
+                '}';
     }
 }

@@ -10,8 +10,8 @@ public abstract class Entite {
         this.id = id;
     }
 
-    public final Long getId() {
-        return null;
+    public final long getId() {
+        return id;
     }
 
     public abstract String afficher();

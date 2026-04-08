@@ -4,6 +4,6 @@ public enum EtatVehicule {
         DISPONIBLE,
         EN_LOCATION,
         EN_PANNE,
-        EN_REVISION
+        EN_REVISION;
 
 }

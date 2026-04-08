@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
-public class Location extends Entite{
+public class Location extends Entite implements Identifiable {
     private final Vehicule vehicule;
     private final Conducteur conducteur;
     private final LocalDate dateDebut;
@@ -54,9 +54,14 @@ public class Location extends Entite{
         return ChronoUnit.DAYS.between(dateDebut, fin);
     }
 
-
     @Override
     public String afficher() {
-        return super.getId()+"\n"+ vehicule.getImmatriculation() +"\n"+ conducteur.getNom() +"\n"+ dateDebut+ "\n"+ dateFin.map(LocalDate::toString).orElse("en cours") +"\n"+ prixJour;
+        return "Location{" +
+                "vehicule=" + vehicule +
+                ", conducteur=" + conducteur +
+                ", dateDebut=" + dateDebut +
+                ", dateFin=" + dateFin +
+                ", prixJour=" + prixJour +
+                '}';
     }
 }

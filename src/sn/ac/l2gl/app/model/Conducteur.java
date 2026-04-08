@@ -23,6 +23,11 @@ public class Conducteur extends Entite{
 
     @Override
     public String afficher() {
-        return super.getId() +nom +"\n"+ permis;
+        return "Conducteur{" +
+                "nom='" + nom + '\'' +
+                ", permis='" + permis + '\'' +
+                '}';
     }
+
+
 }
